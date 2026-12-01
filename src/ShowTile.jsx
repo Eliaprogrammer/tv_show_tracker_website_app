@@ -47,7 +47,7 @@ export  default function ShowTile({allShowsList, onRateChange}) {
                                 <button className={`heart ${show.rating_show === "heart" ? "active" : ""}`}
                                         type="button"
                                         onClick={() => HandleIconClick("heart", show)}
-                                        disabled={savingShowid === show.id}>
+                                        disabled={savingShowId === show.id}>
                                     <FaHeart />
                                 </button>
                             </div>
@@ -56,7 +56,7 @@ export  default function ShowTile({allShowsList, onRateChange}) {
                                 <button className={`like ${show.rating_show === "like" ? "active" : ""}`}
                                         type="button"
                                         onClick={()=> HandleIconClick("like", show)}
-                                        disabled={savingShowid === show.id}>
+                                        disabled={savingShowId === show.id}>
                                     <FaThumbsUp />
                                 </button>
                             </div>
@@ -65,7 +65,7 @@ export  default function ShowTile({allShowsList, onRateChange}) {
                                 <button className={`hate ${show.rating_show === "hate" ? "active": ""}`}
                                         type="button"
                                         onClick={()=>HandleIconClick("hate", show)}
-                                        disabled={savingShowid === show.id}>
+                                        disabled={savingShowId === show.id}>
                                 <img src={disgust} alt="A picture of a disgust emoji"/>
                                 </button>
                             </div>
