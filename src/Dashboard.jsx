@@ -25,13 +25,23 @@ function Dashboard(){
             } catch (error){
                 console.error("Error to display show: ", error.message);
                 setError(error.message)
+            } finally{
+                setLoading(false)
             }
-
-            setLoading(false)
         }
 
         DisplayShow()
     }, [])
+
+    function HandleOnRateChange(showId, nextRating){
+        const updateRating = (shows) =>
+            shows.map((show) =>
+                show.id === showId ? {...show, rating_show: nextRating} : show
+            );
+
+        setTv((prev)=>updateRating(prev));
+        setDisplay((prev) => updateRating(prev));
+    }
 
     return(
         <>
@@ -49,7 +59,7 @@ function Dashboard(){
                             <p>Add a show to view details</p>
                         </div>
                     )  : (
-                        <ShowTile allShowsList={display} />
+                        <ShowTile allShowsList={display} onRateChange={HandleOnRateChange} />
                     )}
                 </div>
             </div>
