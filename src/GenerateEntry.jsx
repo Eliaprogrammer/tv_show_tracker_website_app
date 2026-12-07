@@ -20,6 +20,9 @@ function GenerateEntry(){
     const [displayPopUp, setDisplayPopUp] = useState(false);
     const [isSuccess, setIsSuccess] = useState(true);
 
+    const[message, setMessage] = useState("");
+    const invalidExpression = numberEpisodeWatched > epInSeason;
+
     async function generate (event) {
         event.preventDefault();
 
@@ -34,12 +37,17 @@ function GenerateEntry(){
         };
 
         try{
-            await SaveShow(series);
-            console.log("Saved", series)
+            if(invalidExpression){
+                setMessage("The number of episodes watched cannot exceed the number of episodes in the season.");
+            }
+            else{
+                await SaveShow(series);
+                console.log("Saved", series)
 
-            setIsSuccess(true);
-            setDisplayPopUp(true);
-            setTimeout(() => navigate("/dashboard"), 3000);
+                setIsSuccess(true);
+                setDisplayPopUp(true);
+                setTimeout(() => navigate("/dashboard"), 3000);
+            }
         }
         catch(error){
             console.error("Can't add TV show");
@@ -122,6 +130,11 @@ function GenerateEntry(){
 
                 </form>
 
+                <div className="expression_message">
+                    {invalidExpression ? message : null}
+                </div>
+
+
                 <button type="button" className="back" onClick={()=>navigate('/dashboard')}>Back</button>
 
                 {displayPopUp && (<PopUpAction success={isSuccess} onClose={()=> {
@@ -132,7 +145,6 @@ function GenerateEntry(){
                     }}
                     />
                 )}
-
             </div>
         </div>
     );

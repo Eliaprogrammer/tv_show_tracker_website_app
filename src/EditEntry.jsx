@@ -17,6 +17,8 @@ function EditEntry(){
     const [displayPopUp, setDisplayPopUp] = useState(false);
     const [isSuccess, setIsSuccess] = useState(true);
 
+    const [message, setMessage] = useState("");
+
     const [updateData, setUpdateData] = useState({
         show_name: "",
         episode_name: "",
@@ -26,6 +28,8 @@ function EditEntry(){
         number_episodes_watched: 0,
         series_completed: false
     });
+
+    const invalid = updateData.number_episodes_watched > updateData.eps_in_season;
 
 
     useEffect(() => {
@@ -80,7 +84,6 @@ function EditEntry(){
     async function HandleUpdate(){
 
         try{
-
             await UpdateShow(trackId, updateData)
             console.log("The show has been updated successfully");
             setIsSuccess(true);
@@ -92,6 +95,85 @@ function EditEntry(){
             setIsSuccess(false);
             setDisplayPopUp(true);
         }
+    }
+
+    function UpdateForm({updateData, setUpdateData, onProceedToConfirm}){
+        function handleChange(event){
+            event.preventDefault();
+            const {name, value, type, checked} = event.target;
+            setUpdateData((prevState) =>({...prevState, [name]: type === "checkbox" ?
+                    checked: type === "number" ? (value === "" ? "" : Number(value)) : value}));
+        }
+
+        return(
+            <div>
+                <form className="edit_form">
+                    <h2>Edit a show by high lighting the value</h2>
+                    <div className="form_details">
+                        <label>
+                            Show's name:
+                        </label>
+                        <input name="show_name" type="text"
+                               onChange={handleChange} value={updateData.show_name} />
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            What is the name of the episode?:
+                        </label>
+                        <input name="episode_name" type="text"
+                               onChange={handleChange} value={updateData.episode_name}/>
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            What season are you on:
+                        </label>
+                        <input name="season_number" type="number"
+                               onChange={handleChange}
+                               value={updateData.season_number} />
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            How many episodes are in the season:
+                        </label>
+                        <input name="eps_in_season" type="number"
+                               onChange={handleChange}
+                               value={updateData.eps_in_season}/>
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            What streaming service is the show on?:
+                        </label>
+                        <input name="streaming_service" type="text"
+                               onChange={handleChange}
+                               value={updateData.streaming_service}/>
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            How many episodes have you watched in the season?:
+                        </label>
+                        <input name="number_episodes_watched" type="number"
+                               onChange={handleChange}
+                               value={updateData.number_episodes_watched} />
+                    </div>
+
+                    <div className="form_details">
+                        <label>
+                            Have you finished the show?:
+                        </label>
+                        <input name ="series_completed" type="checkbox"
+                               onChange={handleChange}
+                               checked={updateData.series_completed}/>
+                    </div>
+
+                    <button className="update_button" type="button"  onClick={onProceedToConfirm}>Update</button>
+                </form>
+            </div>
+        )
     }
 
     return(
@@ -115,10 +197,24 @@ function EditEntry(){
                         </select>
 
                     {updateShow && (
-                        <UpdateForm updateData={updateData} setUpdateData={setUpdateData}
-                                    onProceedToConfirm={() => setDisplayConfirmation(true)}/>
 
+                        <UpdateForm updateData={updateData} setUpdateData={setUpdateData}
+                                    onProceedToConfirm={() => {
+                                        if (invalid) {
+                                            setMessage(
+                                                "The number of episodes watched cannot exceed " +
+                                                "the number of episodes in the season.");
+                                            setDiplayConfirmation(false);
+                                        } else {
+                                            setDisplayConfirmation(true)
+                                        }
+                                    }
+                        }/>
                     )}
+
+                    <div className="expression_message">
+                        {invalid ? message : ""}
+                    </div>
 
                     <button className="back" type="button" onClick={()=>navigate('/dashboard')}>Back</button>
 
@@ -139,84 +235,7 @@ function EditEntry(){
     );
 }
 
-function UpdateForm({updateData, setUpdateData, onProceedToConfirm}){
-    function handleChange(event){
-        event.preventDefault();
-        const {name, value, type, checked} = event.target;
-        setUpdateData((prevState) =>({...prevState, [name]: type === "checkbox" ?
-                checked: type === "number" ? (value === "" ? "" : Number(value)) : value}));
-    }
 
-    return(
-        <div>
-            <form className="edit_form">
-                <h2>Edit a show by high lighting the value</h2>
-                <div className="form_details">
-                    <label>
-                        Show's name:
-                    </label>
-                    <input name="show_name" type="text"
-                           onChange={handleChange} value={updateData.show_name} />
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        What is the name of the episode?:
-                    </label>
-                    <input name="episode_name" type="text"
-                           onChange={handleChange} value={updateData.episode_name}/>
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        What season are you on:
-                    </label>
-                    <input name="season_number" type="number"
-                           onChange={handleChange}
-                           value={updateData.season_number} />
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        How many episodes are in the season:
-                    </label>
-                    <input name="eps_in_season" type="number"
-                           onChange={handleChange}
-                           value={updateData.eps_in_season}/>
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        What streaming service is the show on?:
-                    </label>
-                    <input name="streaming_service" type="text"
-                           onChange={handleChange}
-                           value={updateData.streaming_service}/>
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        How many episodes have you watched in the season?:
-                    </label>
-                    <input name="number_episodes_watched" type="number"
-                           onChange={handleChange}
-                           value={updateData.number_episodes_watched} />
-                </div>
-
-                <div className="form_details">
-                    <label>
-                        Have you finished the show?:
-                    </label>
-                    <input name ="series_completed" type="checkbox"
-                           onChange={handleChange}
-                           checked={updateData.series_completed}/>
-                </div>
-
-                <button className="update_button" type="button"  onClick={onProceedToConfirm}>Update</button>
-            </form>
-        </div>
-    )
-}
 
 function Edit ({onCancel, onConfirm}){
     return (
