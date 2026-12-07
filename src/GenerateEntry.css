@@ -50,6 +50,16 @@
     justify-content: center;
 }
 
+.expression_message{
+    font-size: 2rem;
+    color: #c71c1c;
+    font-weight: bold;
+    background-color: white;
+    margin: 0 100px;
+    max-width: fit-content;
+
+}
+
 @media screen and (max-width: 400px){
     .form_show_details{
         margin-left: 3rem;
